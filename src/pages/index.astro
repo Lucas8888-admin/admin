@@ -1,0 +1,65 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import defaultPosts from "../data/default-posts.json";
+
+const serialized = JSON.stringify(defaultPosts);
+---
+<BaseLayout title="可编辑博客 | 首页" description="一个支持 D1 编辑的 Astro 博客首页">
+  <section class="hero">
+    <h1>打造你自己的可编辑博客</h1>
+    <p>内容已切换为 Cloudflare D1 存储，适合需要多端同步的轻量写作。</p>
+
+    <div>
+      <a class="button" href="/editor">进入编辑器</a>
+      <a class="button secondary" href="/post?id=welcome">查看示例文章</a>
+    </div>
+  </section>
+
+  <section>
+    <div class="meta">
+      <span class="badge">文章列表</span>
+      <span>共 <span id="post-count">0</span> 篇</span>
+    </div>
+    <div id="post-grid" class="grid" style="margin-top: 16px;"></div>
+  </section>
+
+  <script is:inline>
+    const defaultPosts = {serialized};
+
+    const fetchPosts = async () => {
+      try {
+        const response = await fetch("/api/posts");
+        if (!response.ok) throw new Error("请求失败");
+        const data = await response.json();
+        return Array.isArray(data) && data.length ? data : defaultPosts;
+      } catch {
+        return defaultPosts;
+      }
+    };
+
+    const renderPosts = (posts) => {
+      const grid = document.getElementById("post-grid");
+      const countEl = document.getElementById("post-count");
+      if (!grid || !countEl) return;
+      grid.innerHTML = "";
+      countEl.textContent = String(posts.length);
+      posts.forEach((post) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="meta">
+            <span>${post.date}</span>
+            ${post.tags.map((tag) => `<span class="badge">${tag}</span>`).join("")}
+          </div>
+          <h3>${post.title}</h3>
+          <p>${post.summary}</p>
+          <a class="button" href="/post?id=${post.id}">阅读文章</a>
+        `;
+        grid.appendChild(card);
+      });
+    };
+
+    fetchPosts().then(renderPosts);
+  </script>
+</BaseLayout>
+

@@ -1,0 +1,30 @@
+---
+const { title = "可编辑博客", description = "一个可在浏览器中编辑的 Astro 博客" } = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="stylesheet" href="/styles/global.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">可编辑博客</a>
+        <nav class="nav">
+          <a href="/">首页</a>
+          <a href="/editor">编辑器</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container">© 2026 可编辑博客 · Astro</div>
+    </footer>
+  </body>
+</html>

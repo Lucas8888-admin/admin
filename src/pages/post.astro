@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import defaultPosts from "../data/default-posts.json";
+
+const serialized = JSON.stringify(defaultPosts);
+---
+<BaseLayout title="可编辑博客 | 文章" description="可编辑博客文章详情">
+  <section class="hero">
+    <h1 id="post-title">文章标题</h1>
+    <p id="post-summary">文章摘要</p>
+    <div class="meta" id="post-meta"></div>
+  </section>
+
+  <section class="panel">
+    <article id="post-content" style="white-space: pre-wrap; line-height: 1.8;"></article>
+  </section>
+
+  <script is:inline>
+    const defaultPosts = {serialized};
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id") || "welcome";
+
+    const fetchPost = async () => {
+      try {
+        const response = await fetch(`/api/posts/${id}`);
+        if (!response.ok) throw new Error("请求失败");
+        return await response.json();
+      } catch {
+        return defaultPosts.find((item) => item.id === id) || defaultPosts[0];
+      }
+    };
+
+    fetchPost().then((post) => {
+      document.getElementById("post-title").textContent = post.title;
+      document.getElementById("post-summary").textContent = post.summary;
+      const meta = document.getElementById("post-meta");
+      meta.innerHTML = `
+        <span>${post.date}</span>
+        ${post.tags.map((tag) => `<span class="badge">${tag}</span>`).join("")}
+      `;
+      document.getElementById("post-content").textContent = post.content;
+    });
+  </script>
+</BaseLayout>
+
